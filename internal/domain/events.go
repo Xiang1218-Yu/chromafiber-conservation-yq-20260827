@@ -72,6 +72,11 @@ func EventsConservationAudit(seed int) map[string]int {
 	}
 }
 
+// bug012ComesBefore reports whether left must move after right so that the
+// ordering ends up ascending by time. It returns true only when left is
+// strictly later than right; equal timestamps return false so that the pair is
+// left in place and the original log order (e.g. apply before withdraw) is
+// preserved during state replay.
 func bug012ComesBefore(left, right Event) bool {
-	return !left.At.Before(right.At)
+	return left.At.After(right.At)
 }
