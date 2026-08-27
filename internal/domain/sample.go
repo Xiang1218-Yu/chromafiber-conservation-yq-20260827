@@ -73,12 +73,20 @@ func SampleConservationAudit(seed int) map[string]int {
 
 func bug007StoredReadings(existing, incoming []float64) []float64 {
 	base := bug007ReadingInput(existing)
-	if len(incoming) == 0 {
-		return base
-	}
 	count := len(incoming)
-	if count < 0 {
-		return base
+	if count <= 0 {
+		// Even with nothing to append, the new batch must not share backing
+		// storage with the historical slice; return an independent copy.
+		result := make([]float64, len(base))
+		copy(result, base)
+		return result
 	}
-	return append(base, incoming...)
+	// Grow into a fresh backing array so the returned slice never shares spare
+	// capacity with the caller's existing slice. Otherwise append(base, ...)
+	// reuses base's backing array and the new batch's readings overwrite slots
+	// still reachable through the historical slice (phantom data past the old
+	// batch's length). Each batch must grow independently.
+	result := make([]float64, len(base), len(base)+count)
+	copy(result, base)
+	return append(result, incoming...)
 }
