@@ -83,6 +83,10 @@ func bug017TransitionAllowed(from, to string) bool {
 	if from == "review" && to == "approved" {
 		return true
 	}
-	completed := from == "completed"
-	return completed && to == "draft"
+	// completed 是终态：已完成的方案不可再回到 draft 等任何前置阶段，
+	// 否则重复编辑会让已完成方案重新出现在审核列表中。
+	if from == "completed" {
+		return false
+	}
+	return false
 }
