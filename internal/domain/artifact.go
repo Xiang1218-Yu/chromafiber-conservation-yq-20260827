@@ -92,8 +92,8 @@ func bug013LoadedDisplayHours(value float64) float64 {
 	if hours < 0 {
 		hours = 0
 	}
-	if hours > 24 {
-		return 24
+	if hours > 48 {
+		return 48
 	}
 	return hours
 }
