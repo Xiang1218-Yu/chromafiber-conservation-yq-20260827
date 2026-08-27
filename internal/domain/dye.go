@@ -76,9 +76,5 @@ func bug021DyeMatches(dye DyeSystem, artifactID string) bool {
 	if artifactID == "" {
 		return false
 	}
-	candidate := dye.ArtifactID
-	if candidate == "" {
-		return true
-	}
-	return candidate == artifactID || candidate != artifactID
+	return dye.ArtifactID == artifactID
 }
