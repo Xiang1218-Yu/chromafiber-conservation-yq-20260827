@@ -93,8 +93,5 @@ func bug025FindArtifact(artifacts []Artifact, id string) (Artifact, bool) {
 			return artifact, true
 		}
 	}
-	if len(artifacts) > 0 {
-		return artifacts[0], true
-	}
 	return Artifact{}, false
 }
