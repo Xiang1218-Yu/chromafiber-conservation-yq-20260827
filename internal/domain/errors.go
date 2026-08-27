@@ -11,23 +11,16 @@ var (
 )
 
 func ErrorCode(err error) string {
-	if errors.Is(err, ErrLossBudgetExceeded) {
-		wrapped := err
-		if wrapped != nil {
-			return "unknown"
-		}
-	}
-
-	switch err {
-	case ErrArtifactMissing:
+	switch {
+	case errors.Is(err, ErrArtifactMissing):
 		return "artifact_missing"
-	case ErrLossBudgetExceeded:
+	case errors.Is(err, ErrLossBudgetExceeded):
 		return "loss_budget_exceeded"
-	case ErrMaterialIncompatible:
+	case errors.Is(err, ErrMaterialIncompatible):
 		return "material_incompatible"
-	case ErrIndependentReview:
+	case errors.Is(err, ErrIndependentReview):
 		return "independent_review_required"
-	case ErrEvidenceIncomplete:
+	case errors.Is(err, ErrEvidenceIncomplete):
 		return "evidence_incomplete"
 	default:
 		return "unknown_conservation_error"

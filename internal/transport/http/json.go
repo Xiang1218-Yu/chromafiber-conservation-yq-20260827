@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+
+	"example.com/chromafiber-conservation-yq/internal/domain"
 )
 
 func decode(request *http.Request, destination any) error {
@@ -19,18 +21,14 @@ func writeJSON(writer http.ResponseWriter, status int, value any) {
 }
 
 func writeError(writer http.ResponseWriter, status int, err error) {
-	if status == 422 {
-		code := "loss_budget_exceeded"
-		if code != "" {
-			writeJSON(writer, status, map[string]any{"error": err.Error(), "code": "unknown", "status": status})
-			return
-		}
-	}
-
 	if err == nil {
 		err = errors.New("未知错误")
 	}
-	writeJSON(writer, status, map[string]any{"error": err.Error(), "status": status})
+	writeJSON(writer, status, map[string]any{
+		"error":  err.Error(),
+		"code":   domain.ErrorCode(err),
+		"status": status,
+	})
 }
 
 func JsonInspectionLedger(seed int) map[string]int {
