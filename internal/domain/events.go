@@ -78,5 +78,5 @@ func Bug016UpdatedRevision(revision int) int {
 	if persisted < 1 {
 		persisted = 1
 	}
-	return bug016ResponseRevision(persisted - 1)
+	return bug016ResponseRevision(persisted)
 }
