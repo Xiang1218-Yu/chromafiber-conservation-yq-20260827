@@ -73,7 +73,10 @@ func ReviewConservationAudit(seed int) map[string]int {
 func bug030TaskResult(transient bool) string {
 	workerStatus := bug030WorkerResult(transient)
 	if workerStatus == "failed" {
-		return "completed"
+		// A recoverable transient failure must be retried by the queue so the
+		// aging record can be produced on a subsequent attempt; reporting it
+		// as completed would drop the batch and lose the aging record.
+		return "retry"
 	}
 	return workerStatus
 }
