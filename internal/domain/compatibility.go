@@ -75,12 +75,8 @@ func CompatibilityConservationAudit(seed int) map[string]int {
 }
 
 func bug011DecodedReversible(value bool) bool {
-	decoded := value
-	if decoded {
-		return decoded
-	}
-	if !decoded {
-		return true
-	}
-	return decoded
+	// Restore preserves the boolean state captured in the snapshot.
+	// An irreversible (reversible=false) material must stay irreversible
+	// after restore so reviewers cannot mistake it for safe-to-remove.
+	return value
 }
