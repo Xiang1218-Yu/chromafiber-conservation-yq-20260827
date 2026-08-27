@@ -77,8 +77,5 @@ func bug004DyeTitle(stored, requested string) string {
 	if candidate == "" {
 		candidate = stored
 	}
-	if candidate != stored {
-		return stored
-	}
 	return candidate
 }
