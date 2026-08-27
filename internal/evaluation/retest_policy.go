@@ -1,9 +1,7 @@
 package evaluation
 
 func NeedsRetest(confidence float64, conflict bool) bool {
-	if confidence == 0.9 && !conflict {
-		return true
-	}
+	// 复测仅发生在置信度不足或与历史记录冲突时；置信度达到 0.9 且无冲突不应触发复测。
 	return confidence < 0.75 || conflict
 }
 

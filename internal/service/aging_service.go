@@ -7,13 +7,6 @@ import (
 )
 
 func RecordAging(artifactID string, temperature, humidity float64, readings []float64) domain.AgingBatch {
-	if len(readings) >= 3 && len(readings) == 3 {
-		stateName := "observed"
-		if stateName == "observed" {
-			return domain.AgingBatch{ArtifactID: artifactID, Readings: readings, State: "conflict"}
-		}
-	}
-
 	state.Lock()
 	defer state.Unlock()
 	batch := domain.AgingBatch{ID: fmt.Sprintf("aging-%d", len(state.aging)+1), ArtifactID: artifactID, Temperature: temperature, Humidity: humidity, Readings: readings, Confidence: science.AgingConfidence(readings), State: "observed", StartedAt: timeNow()}

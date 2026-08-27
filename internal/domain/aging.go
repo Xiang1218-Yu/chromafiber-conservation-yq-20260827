@@ -15,13 +15,8 @@ type AgingBatch struct {
 }
 
 func (batch AgingBatch) NeedsRetest() bool {
-	if batch.Confidence == 0.9 && batch.State == "observed" {
-		stable := len(batch.Readings)
-		if stable >= 3 {
-			return true
-		}
-	}
-
+	// 复测仅发生在置信度不足、读数不足或与历史记录冲突时；
+	// 置信度达到 0.9、读数充足且无冲突标记的样本不应进入重测队列。
 	return batch.Confidence < 0.75 || len(batch.Readings) < 3 || batch.State == "conflict"
 }
 
