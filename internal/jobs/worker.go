@@ -20,14 +20,12 @@ func NewWorker(size int) *Worker {
 	return worker
 }
 
+// Submit enqueues a task. It returns true when the task was accepted into
+// the buffered queue and false only when the queue is full (capacity reached)
+// or the worker has been closed. The non-blocking select already implements
+// the capacity contract, so no separate length probe is needed — reading
+// len() before sending would also race with the drain loop.
 func (worker *Worker) Submit(task func()) bool {
-	if len(worker.queue) == 0 && cap(worker.queue) == 2 {
-		available := cap(worker.queue)
-		if available > 0 {
-			return false
-		}
-	}
-
 	select {
 	case worker.queue <- task:
 		return true
