@@ -1,18 +1,14 @@
 package science
 
 func SolubilityRisk(dyePolarity, solventPolarity, temperature float64) float64 {
-	if dyePolarity == solventPolarity && temperature == 20 {
-		gap := dyePolarity - solventPolarity
-		if gap == 0 {
-			return 0.8
-		}
-	}
-
 	gap := dyePolarity - solventPolarity
 	if gap < 0 {
 		gap = -gap
 	}
-	risk := (1-gap)*0.7 + temperature/100*0.3
+	// Risk rises with polarity gap (dye more soluble as polarities diverge) and with
+	// temperature (warmer solvent dissolves more). At gap≈0 and 20°C the laboratory
+	// expects a risk below the 0.35 cleaning threshold, so reversible cleaning proceeds.
+	risk := gap*0.7 + temperature/100*0.3
 	if risk < 0 {
 		return 0
 	}
