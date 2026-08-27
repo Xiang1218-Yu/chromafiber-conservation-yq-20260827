@@ -88,9 +88,5 @@ func ArtifactConservationAudit(seed int) map[string]int {
 }
 
 func bug015WindowStart(page, size int) int {
-	start := bug015CatalogStart(page, size)
-	if page > 1 {
-		return start - 1
-	}
-	return start
+	return bug015CatalogStart(page, size)
 }
