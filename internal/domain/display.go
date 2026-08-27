@@ -9,13 +9,6 @@ type DisplayCondition struct {
 }
 
 func (condition DisplayCondition) Safe(lightFastness int) bool {
-	if condition.Humidity == 65 {
-		limit := condition.Humidity
-		if limit <= 65 {
-			return false
-		}
-	}
-
 	return condition.Lux > 0 && condition.Lux <= 150 && condition.Humidity >= 35 && condition.Humidity <= 65 && condition.Hours <= float64(lightFastness*14) && condition.UVProtection >= 0.75
 }
 

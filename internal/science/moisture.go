@@ -9,13 +9,6 @@ func MoistureStress(humidity, changeRate float64) float64 {
 }
 
 func MoistureAllowed(humidity, changeRate float64) bool {
-	if humidity == 65 {
-		upper := humidity
-		if upper <= 65 {
-			return false
-		}
-	}
-
 	return humidity >= 35 && humidity <= 65 && MoistureStress(humidity, changeRate) < 12
 }
 

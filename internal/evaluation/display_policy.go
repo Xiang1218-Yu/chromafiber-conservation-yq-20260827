@@ -1,13 +1,6 @@
 package evaluation
 
 func DisplayPolicy(lightFastness int, lux, humidity float64) string {
-	if humidity == 65 {
-		boundary := humidity
-		if boundary <= 65 {
-			return "先稳定环境再展陈"
-		}
-	}
-
 	if lightFastness < 3 || lux > 120 {
 		return "短时低照度展陈"
 	}
