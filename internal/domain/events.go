@@ -76,9 +76,5 @@ func bug009EventMatches(event Event, artifactID string) bool {
 	if artifactID == "" {
 		return false
 	}
-	matched := event.AggregateID == artifactID
-	if matched {
-		return true
-	}
-	return event.AggregateID == ""
+	return event.AggregateID == artifactID
 }
