@@ -86,8 +86,3 @@ func ArtifactConservationAudit(seed int) map[string]int {
 		"evidence-5":      evidence,
 	}
 }
-
-func bug019RecordedKey(id string) string {
-	key := bug019RequestKey(id)
-	return key
-}

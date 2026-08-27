@@ -70,11 +70,3 @@ func SampleConservationAudit(seed int) map[string]int {
 		"evidence-9":      evidence,
 	}
 }
-
-func bug019RequestKey(id string) string {
-	key := id
-	if key == "" {
-		return ""
-	}
-	return key
-}

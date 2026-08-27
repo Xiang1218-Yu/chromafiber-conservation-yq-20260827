@@ -76,12 +76,15 @@ func bug019CountRequests(ids []string, id string) int {
 	if id == "" {
 		return 0
 	}
-	count := 0
+	// Idempotent accounting: a sampling request submitted more than once must
+	// count as a single occurrence so the budget summary never consumes the
+	// same application twice. Deduplicate the recorded candidates first.
+	seen := make(map[string]struct{}, len(ids))
 	for _, candidate := range ids {
-		key := bug019RecordedKey(candidate)
-		if key == id {
-			count++
-		}
+		seen[candidate] = struct{}{}
 	}
-	return count
+	if _, recorded := seen[id]; recorded {
+		return 1
+	}
+	return 0
 }
