@@ -1,0 +1,654 @@
+{
+  "status": "verified",
+  "reservation_id": "96f5c6e43bebdc2bdd5b",
+  "created_at": "2026-08-24T11:45:11+00:00",
+  "date": "2026-08-24",
+  "tier": "large",
+  "path": "/Users/tog/Documents/Codex/2026-08-24/30个/chromafiber-conservation-yq",
+  "summary": {
+    "name": "染织文物材料兼容性评估台",
+    "repository_name": "chromafiber-conservation-yq",
+    "core_problem": "为传统染织文物记录纤维、染料、媒染剂、取样和修复材料证据，评估清洁、加固与展陈方案的化学、机械和光照兼容性。",
+    "users": [
+      "文物保护科学家",
+      "纺织品修复师",
+      "实验室复核人员"
+    ],
+    "domain_objects": [
+      "TextileArtifact",
+      "FiberProfile",
+      "DyeSystem",
+      "TreatmentMaterial",
+      "SampleRequest",
+      "CompatibilityAssessment",
+      "AgingBatch",
+      "TreatmentPlan",
+      "DisplayCondition",
+      "ReviewDecision"
+    ],
+    "workflows": [
+      "建立文物和纤维档案",
+      "登记染料与媒染剂体系",
+      "申请受控取样并维护损耗预算",
+      "运行材料兼容性评估",
+      "记录加速老化和复测结果",
+      "编排清洁与加固方案",
+      "复核方案并完成阶段验收"
+    ],
+    "rules": [
+      "材料酸碱区间不匹配时方案不得批准",
+      "低耐光染料必须降低展陈时长或提高防护",
+      "原件取样质量不得超过最小损耗预算",
+      "不可逆处理必须由两名独立复核人确认",
+      "老化结果与历史数据冲突时必须复测",
+      "通过验收的阶段记录不能被原地覆盖"
+    ],
+    "modules": [
+      "文物档案与纤维检测",
+      "染料和媒染剂科学属性",
+      "取样损耗预算",
+      "酸碱与溶解性评估",
+      "色牢度与光照风险",
+      "加速老化趋势",
+      "修复处理闸门",
+      "替代方案排序",
+      "双人复核与阶段验收",
+      "审计与复测提醒",
+      "HTTP API 与材料工作台"
+    ],
+    "project_shape": "fullstack",
+    "professional_domain": "文物保护科学与染织材料兼容性",
+    "novelty_rationale": "它不是材料库存或审批后台，而是把纤维脆弱度、染料色牢度、酸碱窗口、溶解风险、取样损耗和处理可逆性落实为可计算的修复决策链。",
+    "specialized_rules": [
+      "材料酸碱区间不匹配时方案不得批准",
+      "低耐光染料必须降低展陈时长或提高防护",
+      "原件取样质量不得超过最小损耗预算",
+      "不可逆处理必须由两名独立复核人确认",
+      "老化结果与历史数据冲突时必须复测",
+      "通过验收的阶段记录不能被原地覆盖"
+    ],
+    "business_scenarios": [
+      "保护科学家创建文物档案并录入纤维特征",
+      "实验人员提交材料属性后运行兼容性矩阵",
+      "修复师申请取样并收到预算校验结果",
+      "复核员批准方案后前端重新读取阶段状态"
+    ],
+    "production_entrypoints": [
+      {
+        "path": "internal/transport/http/router.go",
+        "symbol": "artifacts",
+        "trigger": "前端提交文物与织物结构信息",
+        "downstream": "artifacts -> service.CreateArtifact -> state -> dashboard"
+      },
+      {
+        "path": "internal/transport/http/router.go",
+        "symbol": "samples",
+        "trigger": "前端提交取样位置与质量",
+        "downstream": "samples -> service.RequestSample -> science.RemainingBudget -> state"
+      },
+      {
+        "path": "internal/transport/http/router.go",
+        "symbol": "evaluate",
+        "trigger": "前端选择纤维、染料和候选材料",
+        "downstream": "evaluate -> service.EvaluateCompatibility -> evaluation.ScoreMaterial -> state"
+      },
+      {
+        "path": "internal/service/treatment_service.go",
+        "symbol": "AdvanceTreatment",
+        "trigger": "修复师提交阶段完成证据",
+        "downstream": "AdvanceTreatment -> TreatmentPlan.CanAdvance -> state -> audit event"
+      }
+    ],
+    "domain_invariants": [
+      "兼容性评分必须引用当前纤维和材料属性版本",
+      "取样申请批准后累计质量必须低于文物损耗预算",
+      "不可逆方案必须具备替代方案比较和双人复核记录",
+      "低置信老化结果不能直接解除风险闸门",
+      "通过阶段验收的处理步骤只能由新修订版本替代"
+    ],
+    "go_file_responsibilities": [
+      {
+        "path": "cmd/server/main.go",
+        "responsibility": "组装文物材料评估服务并管理 HTTP 生命周期",
+        "business_scenario": "启动修复科学工作台业务处理场景链路",
+        "called_by": "main -> app.New -> http.Server"
+      },
+      {
+        "path": "internal/app/application.go",
+        "responsibility": "装配文物领域服务、仓储、审计和路由",
+        "business_scenario": "启动独立评估应用业务处理场景链路",
+        "called_by": "cmd/server/main.go"
+      },
+      {
+        "path": "internal/config/config.go",
+        "responsibility": "解析展示环境、取样预算和复核配置",
+        "business_scenario": "按实验室边界启动应用业务处理场景链路",
+        "called_by": "internal/app/application.go"
+      },
+      {
+        "path": "internal/domain/ids.go",
+        "responsibility": "定义文物、样本、材料和方案的强类型标识",
+        "business_scenario": "跨模块传递稳定文物业务标识",
+        "called_by": "domain entities and repositories"
+      },
+      {
+        "path": "internal/domain/errors.go",
+        "responsibility": "定义兼容性失败、预算超限和复核错误",
+        "business_scenario": "向 API 返回可解释的专业失败原因",
+        "called_by": "services and handlers"
+      },
+      {
+        "path": "internal/domain/artifact.go",
+        "responsibility": "维护文物档案、年代、织物结构和保护等级",
+        "business_scenario": "创建与更新文物档案业务处理场景链路",
+        "called_by": "artifact service"
+      },
+      {
+        "path": "internal/domain/fiber.go",
+        "responsibility": "维护纤维类型、显微特征和脆弱度",
+        "business_scenario": "记录基材检测结论业务处理场景链路",
+        "called_by": "fiber service"
+      },
+      {
+        "path": "internal/domain/dye.go",
+        "responsibility": "维护染料、媒染剂、色牢度和来源信息",
+        "business_scenario": "记录染色体系与检测结果业务处理场景链路",
+        "called_by": "dye service生产调用关系"
+      },
+      {
+        "path": "internal/domain/material.go",
+        "responsibility": "维护清洁剂、加固剂和衬底材料属性",
+        "business_scenario": "登记候选修复材料业务处理场景链路",
+        "called_by": "material service"
+      },
+      {
+        "path": "internal/domain/sample.go",
+        "responsibility": "维护取样位置、质量、用途和损耗状态",
+        "business_scenario": "建立检测样本与原件关联业务处理场景链路",
+        "called_by": "sample service"
+      },
+      {
+        "path": "internal/domain/compatibility.go",
+        "responsibility": "维护材料兼容性评估及风险等级",
+        "business_scenario": "输出处理方案兼容性结论业务处理场景链路",
+        "called_by": "compatibility service"
+      },
+      {
+        "path": "internal/domain/aging.go",
+        "responsibility": "维护加速老化批次、观测项和趋势状态",
+        "business_scenario": "记录老化实验并更新风险业务处理场景链路",
+        "called_by": "aging service"
+      },
+      {
+        "path": "internal/domain/treatment.go",
+        "responsibility": "维护清洁、加固和装裱处理方案状态",
+        "business_scenario": "编排修复处理阶段业务处理场景链路",
+        "called_by": "treatment service"
+      },
+      {
+        "path": "internal/domain/display.go",
+        "responsibility": "维护展陈光照、湿度和时长约束",
+        "business_scenario": "评估展陈环境是否可接受业务处理场景链路",
+        "called_by": "display service"
+      },
+      {
+        "path": "internal/domain/review.go",
+        "responsibility": "维护方案复核、替代方案和阶段验收",
+        "business_scenario": "处理不可逆方案的双人复核",
+        "called_by": "review service"
+      },
+      {
+        "path": "internal/domain/events.go",
+        "responsibility": "定义样本提交、兼容性评估和方案发布事件",
+        "business_scenario": "驱动审计与复核提醒业务处理场景链路",
+        "called_by": "services and jobs"
+      },
+      {
+        "path": "internal/repository/artifact_store.go",
+        "responsibility": "提供文物档案的并发安全存取",
+        "business_scenario": "服务层读写文物资料业务处理场景链路",
+        "called_by": "artifact service"
+      },
+      {
+        "path": "internal/repository/fiber_store.go",
+        "responsibility": "提供纤维检测特征和版本查询",
+        "business_scenario": "服务层读取基材证据业务处理场景链路",
+        "called_by": "fiber service"
+      },
+      {
+        "path": "internal/repository/dye_store.go",
+        "responsibility": "提供染料体系、色牢度和检测批次存取",
+        "business_scenario": "服务层读取染色证据业务处理场景链路",
+        "called_by": "dye service生产调用关系"
+      },
+      {
+        "path": "internal/repository/material_store.go",
+        "responsibility": "提供候选修复材料及其属性存取",
+        "business_scenario": "服务层构建兼容性矩阵业务处理场景链路",
+        "called_by": "material service"
+      },
+      {
+        "path": "internal/repository/sample_store.go",
+        "responsibility": "提供样本、取样位置和损耗记录存取",
+        "business_scenario": "服务层执行取样预算校验业务处理场景链路",
+        "called_by": "sample service"
+      },
+      {
+        "path": "internal/repository/compatibility_store.go",
+        "responsibility": "提供兼容性评估结果和规则版本存取",
+        "business_scenario": "服务层维护评估历史业务处理场景链路",
+        "called_by": "compatibility service"
+      },
+      {
+        "path": "internal/repository/aging_store.go",
+        "responsibility": "提供老化批次和观测趋势存取",
+        "business_scenario": "服务层读取老化证据业务处理场景链路",
+        "called_by": "aging service"
+      },
+      {
+        "path": "internal/repository/treatment_store.go",
+        "responsibility": "提供处理方案、步骤和阶段状态存取",
+        "business_scenario": "服务层推进修复方案业务处理场景链路",
+        "called_by": "treatment service"
+      },
+      {
+        "path": "internal/repository/review_store.go",
+        "responsibility": "提供复核意见和独立审批约束存取",
+        "business_scenario": "服务层推进方案验收业务处理场景链路",
+        "called_by": "review service"
+      },
+      {
+        "path": "internal/repository/event_store.go",
+        "responsibility": "提供领域事件追加和游标读取",
+        "business_scenario": "后台任务消费领域变化业务处理场景链路",
+        "called_by": "event dispatcher"
+      },
+      {
+        "path": "internal/science/ph.go",
+        "responsibility": "计算酸碱区间、缓冲余量和基材适配分数",
+        "business_scenario": "识别材料对纤维的化学风险",
+        "called_by": "compatibility evaluator"
+      },
+      {
+        "path": "internal/science/fiber_profile.go",
+        "responsibility": "计算纤维脆弱度、断裂倾向和结构敏感性",
+        "business_scenario": "生成基材风险画像业务处理场景链路",
+        "called_by": "fiber service"
+      },
+      {
+        "path": "internal/science/dye_fastness.go",
+        "responsibility": "计算染料耐光、耐湿和迁移风险等级",
+        "business_scenario": "评估展陈和清洁影响业务处理场景链路",
+        "called_by": "dye service生产调用关系"
+      },
+      {
+        "path": "internal/science/solubility.go",
+        "responsibility": "评估染料溶解窗口和清洁剂相互作用",
+        "business_scenario": "阻止会溶解染层的清洁方案",
+        "called_by": "compatibility evaluator"
+      },
+      {
+        "path": "internal/science/aging_score.go",
+        "responsibility": "从老化观测计算趋势、阈值和置信度",
+        "business_scenario": "更新材料老化风险业务处理场景链路",
+        "called_by": "aging service"
+      },
+      {
+        "path": "internal/science/light_exposure.go",
+        "responsibility": "累计光照剂量并换算展陈风险",
+        "business_scenario": "验证展陈时长与光照约束业务处理场景链路",
+        "called_by": "display service"
+      },
+      {
+        "path": "internal/science/moisture.go",
+        "responsibility": "评估湿度变化速率和纤维吸湿风险",
+        "business_scenario": "校验展陈环境变化边界业务处理场景链路",
+        "called_by": "display service"
+      },
+      {
+        "path": "internal/science/reversibility.go",
+        "responsibility": "计算处理可逆性等级与替代方案差异",
+        "business_scenario": "强化不可逆处理复核业务处理场景链路",
+        "called_by": "review service"
+      },
+      {
+        "path": "internal/science/sample_budget.go",
+        "responsibility": "按原件等级和历史取样累计损耗预算",
+        "business_scenario": "阻止检测取样超出文物容许损耗",
+        "called_by": "sample service"
+      },
+      {
+        "path": "internal/service/artifact_service.go",
+        "responsibility": "编排文物档案、结构和保护等级管理",
+        "business_scenario": "前端创建文物档案业务处理场景链路",
+        "called_by": "artifact handler"
+      },
+      {
+        "path": "internal/service/fiber_service.go",
+        "responsibility": "编排纤维检测、显微特征和脆弱度更新",
+        "business_scenario": "前端提交纤维检测结果业务处理场景链路",
+        "called_by": "fiber handler"
+      },
+      {
+        "path": "internal/service/dye_service.go",
+        "responsibility": "编排染料、媒染剂和色牢度记录",
+        "business_scenario": "前端登记染色体系业务处理场景链路",
+        "called_by": "dye handler生产调用关系"
+      },
+      {
+        "path": "internal/service/material_service.go",
+        "responsibility": "编排候选材料、供应信息和适用边界",
+        "business_scenario": "前端登记修复材料业务处理场景链路",
+        "called_by": "material handler"
+      },
+      {
+        "path": "internal/service/sample_service.go",
+        "responsibility": "编排取样申请、损耗预算和样本状态",
+        "business_scenario": "前端提交检测取样申请业务处理场景链路",
+        "called_by": "sample handler"
+      },
+      {
+        "path": "internal/service/compatibility_service.go",
+        "responsibility": "编排规则匹配、矩阵评分和风险结论",
+        "business_scenario": "前端运行材料兼容性评估业务处理场景链路",
+        "called_by": "compatibility handler"
+      },
+      {
+        "path": "internal/service/aging_service.go",
+        "responsibility": "编排加速老化批次和趋势结果",
+        "business_scenario": "前端回填老化观测数据业务处理场景链路",
+        "called_by": "aging handler"
+      },
+      {
+        "path": "internal/service/treatment_service.go",
+        "responsibility": "编排清洁、加固和装裱步骤状态机",
+        "business_scenario": "前端建立修复处理方案业务处理场景链路",
+        "called_by": "treatment handler"
+      },
+      {
+        "path": "internal/service/display_service.go",
+        "responsibility": "编排展陈环境、时长和保护等级判断",
+        "business_scenario": "前端评估展示条件业务处理场景链路",
+        "called_by": "display handler"
+      },
+      {
+        "path": "internal/service/review_service.go",
+        "responsibility": "编排替代方案、双人复核和阶段验收",
+        "business_scenario": "前端提交方案复核结论业务处理场景链路",
+        "called_by": "review handler"
+      },
+      {
+        "path": "internal/service/audit_service.go",
+        "responsibility": "将材料与方案变化转换为审计记录",
+        "business_scenario": "追踪修复决策来源业务处理场景链路",
+        "called_by": "all application services"
+      },
+      {
+        "path": "internal/service/dashboard_service.go",
+        "responsibility": "聚合文物、风险、样本和待复核状态",
+        "business_scenario": "前端加载保护工作台总览业务处理场景链路",
+        "called_by": "dashboard handler"
+      },
+      {
+        "path": "internal/evaluation/compatibility_matrix.go",
+        "responsibility": "组合纤维、染料和材料属性生成兼容矩阵",
+        "business_scenario": "展示候选材料的比较结果业务处理场景链路",
+        "called_by": "compatibility service"
+      },
+      {
+        "path": "internal/evaluation/risk_classifier.go",
+        "responsibility": "按专业阈值分类化学、机械和光照风险",
+        "business_scenario": "给处理方案分配风险等级业务处理场景链路",
+        "called_by": "compatibility service"
+      },
+      {
+        "path": "internal/evaluation/treatment_gate.go",
+        "responsibility": "根据风险、可逆性和证据完整度判定闸门",
+        "business_scenario": "阻止不合格方案进入下一阶段",
+        "called_by": "treatment service"
+      },
+      {
+        "path": "internal/evaluation/alternative_ranker.go",
+        "responsibility": "按风险、可逆性和效果权衡替代方案",
+        "business_scenario": "为复核人员提供方案排序业务处理场景链路",
+        "called_by": "review service"
+      },
+      {
+        "path": "internal/evaluation/display_policy.go",
+        "responsibility": "根据色牢度和环境参数计算展陈策略",
+        "business_scenario": "生成展陈保护建议业务处理场景链路",
+        "called_by": "display service"
+      },
+      {
+        "path": "internal/evaluation/budget_guard.go",
+        "responsibility": "执行取样和材料试片消耗边界检查",
+        "business_scenario": "在实验前保护原件损耗预算",
+        "called_by": "sample service"
+      },
+      {
+        "path": "internal/evaluation/evidence_completeness.go",
+        "responsibility": "检查检测、观察和复核证据是否齐全",
+        "business_scenario": "决定方案能否申请验收业务处理场景链路",
+        "called_by": "review service"
+      },
+      {
+        "path": "internal/evaluation/retest_policy.go",
+        "responsibility": "根据冲突或低置信结果生成复测要求",
+        "business_scenario": "处理检测结果不一致业务处理场景链路",
+        "called_by": "aging and compatibility services"
+      },
+      {
+        "path": "internal/transport/http/router.go",
+        "responsibility": "注册文物评估 API 和静态前端入口",
+        "business_scenario": "提供浏览器与服务入口业务处理场景链路",
+        "called_by": "application bootstrap"
+      },
+      {
+        "path": "internal/transport/http/middleware.go",
+        "responsibility": "提供请求 ID、限流、恢复和访问日志",
+        "business_scenario": "保护 API 并关联审计上下文",
+        "called_by": "HTTP server生产调用关系"
+      },
+      {
+        "path": "internal/transport/http/json.go",
+        "responsibility": "统一 JSON 解码、编码和错误响应",
+        "business_scenario": "保持前端 API 协议一致",
+        "called_by": "all HTTP handlers"
+      },
+      {
+        "path": "internal/transport/http/artifact_handler.go",
+        "responsibility": "处理文物档案创建、列表和详情请求",
+        "business_scenario": "前端管理文物对象业务处理场景链路",
+        "called_by": "router生产调用关系"
+      },
+      {
+        "path": "internal/transport/http/material_handler.go",
+        "responsibility": "处理修复材料创建和属性查询请求",
+        "business_scenario": "前端管理材料库业务处理场景链路",
+        "called_by": "router生产调用关系"
+      },
+      {
+        "path": "internal/transport/http/sample_handler.go",
+        "responsibility": "处理取样申请、预算和样本状态请求",
+        "business_scenario": "前端执行受控取样业务处理场景链路",
+        "called_by": "router生产调用关系"
+      },
+      {
+        "path": "internal/transport/http/compatibility_handler.go",
+        "responsibility": "处理兼容性矩阵计算和评估详情请求",
+        "business_scenario": "前端比较材料方案业务处理场景链路",
+        "called_by": "router生产调用关系"
+      },
+      {
+        "path": "internal/transport/http/aging_handler.go",
+        "responsibility": "处理老化批次创建和观测回填请求",
+        "business_scenario": "前端维护实验记录业务处理场景链路",
+        "called_by": "router生产调用关系"
+      },
+      {
+        "path": "internal/transport/http/treatment_handler.go",
+        "responsibility": "处理修复方案创建、推进和撤回请求",
+        "business_scenario": "前端编排处理阶段业务处理场景链路",
+        "called_by": "router生产调用关系"
+      },
+      {
+        "path": "internal/transport/http/review_handler.go",
+        "responsibility": "处理复核意见、验收和驳回请求",
+        "business_scenario": "前端完成专业复核业务处理场景链路",
+        "called_by": "router生产调用关系"
+      },
+      {
+        "path": "internal/transport/http/dashboard_handler.go",
+        "responsibility": "处理风险摘要、待办和最近事件请求",
+        "business_scenario": "前端加载保护驾驶舱业务处理场景链路",
+        "called_by": "router生产调用关系"
+      },
+      {
+        "path": "internal/transport/http/health_handler.go",
+        "responsibility": "处理健康、就绪和版本信息请求",
+        "business_scenario": "运维检查服务可用性业务处理场景链路",
+        "called_by": "router生产调用关系"
+      },
+      {
+        "path": "internal/jobs/worker.go",
+        "responsibility": "管理异步复测提醒、审计落盘和优雅停止",
+        "business_scenario": "持续处理领域事件业务处理场景链路",
+        "called_by": "application bootstrap"
+      },
+      {
+        "path": "internal/jobs/retest_reminder_job.go",
+        "responsibility": "消费低置信结果并生成复测提醒",
+        "business_scenario": "自动提示检测人员补充证据",
+        "called_by": "worker生产调用关系"
+      },
+      {
+        "path": "internal/jobs/audit_flush_job.go",
+        "responsibility": "批量读取事件并写入审计快照",
+        "business_scenario": "异步保存材料决策记录业务处理场景链路",
+        "called_by": "worker生产调用关系"
+      },
+      {
+        "path": "internal/observability/metrics.go",
+        "responsibility": "记录评估、复核、取样和 API 指标",
+        "business_scenario": "为总览和健康检查提供指标",
+        "called_by": "services and middleware"
+      },
+      {
+        "path": "internal/observability/audit.go",
+        "responsibility": "维护结构化审计记录和条件查询",
+        "business_scenario": "前端查看修复决策历史业务处理场景链路",
+        "called_by": "audit service"
+      },
+      {
+        "path": "internal/observability/tracing.go",
+        "responsibility": "为评估链路生成关联追踪上下文",
+        "business_scenario": "定位跨规则计算耗时业务处理场景链路",
+        "called_by": "middleware and jobs"
+      },
+      {
+        "path": "internal/persistence/snapshot.go",
+        "responsibility": "序列化应用状态快照并恢复仓储",
+        "business_scenario": "开发环境重启后保留评估数据",
+        "called_by": "application bootstrap"
+      },
+      {
+        "path": "internal/persistence/journal.go",
+        "responsibility": "追加领域事件日志并提供重放游标",
+        "business_scenario": "恢复审计和复测任务进度业务处理场景链路",
+        "called_by": "event store生产调用关系"
+      },
+      {
+        "path": "internal/seed/demo.go",
+        "responsibility": "构造纤维、染料、材料和展陈演示数据",
+        "business_scenario": "首次启动展示可操作保护工作台",
+        "called_by": "application bootstrap"
+      }
+    ],
+    "go_module_dependencies": [
+      "CompatibilityService 依赖 Science 包和 Fiber/Dye/MaterialStore 计算评估",
+      "TreatmentService 依赖 Evaluation.TreatmentGate 与 ReviewService 推进方案",
+      "低置信 AgingBatch 由 Jobs.RetestReminderJob 生成复测提醒",
+      "HTTP handlers 依赖应用服务并由 AuditService 记录修复决策"
+    ],
+    "complexity_evidence": {
+      "workflow_count": 7,
+      "stateful_aggregate_count": 10,
+      "integration_count": 6,
+      "why_scale_is_necessary": "规模来自文物档案、样本损耗、材料科学规则、老化证据、处理闸门、展陈策略和双人复核的相互约束；每个模块都接入真实修复方案流程，不能压缩成普通材料 CRUD。"
+    },
+    "frontend_dir": "web",
+    "frontend_manifest": "web/package.json",
+    "frontend_entry": "web/src/main.ts",
+    "frontend_build_cmd": "npm run build",
+    "frontend_package_manager": "npm",
+    "frontend_node_version": "22",
+    "frontend_api_base": "/v1",
+    "frontend_api_operations": [
+      {
+        "method": "POST",
+        "path": "/v1/artifacts"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/artifacts"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/fibers"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/fibers"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/dyes"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/dyes"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/materials"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/materials"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/samples"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/samples"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/compatibility/evaluate"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/dashboard"
+      }
+    ],
+    "frontend_e2e_write_path": "/v1/artifacts",
+    "frontend_e2e_read_path": "/v1/artifacts",
+    "frontend_dist": "web/dist",
+    "frontend_complexity": {
+      "page_count": 7,
+      "workflow_count": 5,
+      "api_operation_count": 12,
+      "why_frontend_is_not_simple": "前端包含材料兼容性矩阵、取样预算警示、老化趋势、方案差异、不可逆处理复核和阶段验收交互，必须根据 Go API 的状态变化动态展示风险和可执行动作。"
+    },
+    "planned_go_production_files": 76,
+    "planned_go_effective_lines": 6800
+  },
+  "fingerprint": "ec6245beac4f823ed12ae052894bffe3ce51260ad49b7811db562c4d789fb7d8",
+  "preexisting": false,
+  "verified_at": "2026-08-24T12:32:49+00:00",
+  "go_production_files": 76,
+  "go_effective_lines": 6086,
+  "test_files": 0
+}
