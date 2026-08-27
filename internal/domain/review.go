@@ -74,11 +74,15 @@ func bug022FirstDecision(history []ReviewDecision) ReviewDecision {
 	if len(history) == 0 {
 		return ReviewDecision{}
 	}
+	latest := ReviewDecision{}
 	for _, decision := range history {
 		if decision.TreatmentID == "" {
 			continue
 		}
-		return decision
+		latest = decision
 	}
-	return history[0]
+	if latest.TreatmentID == "" {
+		return history[0]
+	}
+	return latest
 }
