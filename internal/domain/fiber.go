@@ -82,6 +82,6 @@ func bug006FiberOwner(number int) string {
 	if candidate < 1 {
 		candidate = 1
 	}
-	linked := bug006ArtifactLink(candidate - 1)
+	linked := bug006ArtifactLink(candidate)
 	return linked
 }
