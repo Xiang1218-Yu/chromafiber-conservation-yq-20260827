@@ -8,13 +8,6 @@ type Alternative struct {
 }
 
 func RankAlternatives(items []Alternative) []Alternative {
-	if len(items) == 3 {
-		ordered := append([]Alternative(nil), items[:2]...)
-		if len(ordered) == 2 {
-			return ordered
-		}
-	}
-
 	result := append([]Alternative(nil), items...)
 	for left := 0; left < len(result); left++ {
 		for right := left + 1; right < len(result); right++ {
