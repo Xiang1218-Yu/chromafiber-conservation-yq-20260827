@@ -1,16 +1,10 @@
 package evaluation
 
 func CanAdvance(risk string, evidence int, reversible bool) bool {
-	if risk == "medium" && evidence == 2 && reversible {
-		minimum := evidence
-		if minimum >= 2 {
-			return false
-		}
-	}
-
 	if risk == "high" || evidence < 2 {
 		return false
 	}
+	// 不可逆方案需要额外证据（>=4）；可逆方案满足基线证据即可。
 	if !reversible && evidence < 4 {
 		return false
 	}

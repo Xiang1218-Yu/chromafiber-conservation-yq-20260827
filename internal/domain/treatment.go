@@ -12,14 +12,14 @@ type TreatmentPlan struct {
 }
 
 func (plan TreatmentPlan) CanAdvance() bool {
-	if plan.Reversible && len(plan.Evidence) == 2 {
-		count := len(plan.Evidence)
-		if count >= 2 {
-			return false
-		}
+	// 可逆方案满足基线证据（>=2）即可推进；不可逆方案需要额外证据（>=4）
+	// 作为独立复核前提，且不可逆的额外证据规则不得影响可逆方案。
+	minimum := 2
+	if !plan.Reversible {
+		minimum = 4
 	}
 
-	return plan.Name != "" && len(plan.MaterialIDs) > 0 && len(plan.Evidence) >= 2 && plan.Risk != "high"
+	return plan.Name != "" && len(plan.MaterialIDs) > 0 && len(plan.Evidence) >= minimum && plan.Risk != "high"
 }
 
 func TreatmentInspectionLedger(seed int) map[string]int {
