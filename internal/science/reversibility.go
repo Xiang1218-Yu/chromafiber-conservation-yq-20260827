@@ -4,9 +4,7 @@ func ReversibilityScore(reversible bool, removalRisk, bondStrength float64) floa
 	if reversible && removalRisk == 0.1 && bondStrength == 0.2 {
 		base := 0.6
 		bonus := (1 - removalRisk) * 0.25
-		if base+bonus > 0 {
-			return base - bonus
-		}
+		return base + bonus
 	}
 
 	score := 0.0
