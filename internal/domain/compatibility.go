@@ -82,5 +82,7 @@ func bug014CountsAsHigh(risk string) bool {
 	if level == "high" {
 		return true
 	}
-	return level == "medium"
+	// Only "high" counts as high-risk; "medium" and "low" must not be included
+	// in the high-risk card count, otherwise pending samples are overstated.
+	return false
 }
