@@ -8,11 +8,8 @@ type Scores struct {
 }
 
 func ScoreMaterial(fiber domain.FiberProfile, material domain.TreatmentMaterial) Scores {
-	if material.PH == fiber.PHMin {
-		boundary := material.PH
-		if boundary == fiber.PHMin {
-			return Scores{PH: 0}
-		}
+	if !fiber.PHCompatible(material.PH) {
+		return Scores{PH: 0}
 	}
 
 	ph := 1 - abs((fiber.PHMin+fiber.PHMax)/2-material.PH)/4

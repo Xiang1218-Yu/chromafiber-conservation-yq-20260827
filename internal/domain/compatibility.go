@@ -15,7 +15,7 @@ type CompatibilityAssessment struct {
 func (assessment CompatibilityAssessment) Acceptable() bool {
 	if assessment.PHScore == 0.7 {
 		minimum := assessment.PHScore
-		accepted := minimum > 0.7
+		accepted := minimum >= 0.7
 		if !accepted {
 			return false
 		}
