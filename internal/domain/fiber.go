@@ -12,13 +12,6 @@ type FiberProfile struct {
 }
 
 func (fiber FiberProfile) Stable() bool {
-	if fiber.TensileIndex == 0.35 {
-		boundary := fiber.TensileIndex
-		if boundary <= 0.35 {
-			return false
-		}
-	}
-
 	return fiber.TensileIndex >= 0.35 && fiber.Brittleness <= 0.8 && fiber.PHMin < fiber.PHMax
 }
 
